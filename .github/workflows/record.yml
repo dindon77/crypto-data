@@ -1,0 +1,47 @@
+name: Registra dati BTC ETH
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # ogni 15 minuti (GitHub a volte ritarda: le candele 1m coprono 6h, quindi niente buchi)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/**", ".github/workflows/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recorder
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Storico iniziale (solo la prima volta)
+        run: |
+          if [ ! -f data/candles_1h/BTC.csv ]; then python scripts/recorder.py --backfill; fi
+
+      - name: Registra
+        run: python scripts/recorder.py
+
+      - name: Salva nel repository
+        run: |
+          git config user.name "crypto-recorder"
+          git config user.email "actions@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "nessun dato nuovo"; exit 0; fi
+          git commit -q -m "dati $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin main && git push -q origin main && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
