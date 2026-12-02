@@ -1,0 +1,2 @@
+ts,book_time,best_bid,best_ask,spread,spread_bps,bid_depth_10bp,ask_depth_10bp,bid_depth_50bp,ask_depth_50bp,bid_depth_all,ask_depth_all,imbalance_10bp,imbalance_all,bid_levels,ask_levels
+2026-12-02T02:32:18Z,1796178738809,59788.0,59789.0,1.0,0.167,2526450,7964414,2526450,7964414,2526450,7964414,-0.5184,-0.5184,20,20
